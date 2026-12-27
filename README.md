@@ -32,5 +32,5 @@ A C# console application for small software teams to manage projects and tasks. 
 
 ## How to Run
 ```bash
-dotnet run --project CET2007_Assignment
+dotnet run
 ```
