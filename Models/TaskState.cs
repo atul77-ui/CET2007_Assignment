@@ -6,3 +6,13 @@ public enum TaskState
     InProgress,
     Done
 }
+
+public static class  TaskStateExtensions
+{
+    public static string ToDisplayText(this TaskState state) => state switch
+    {
+        TaskState.ToDo => "To DO",
+        TaskState.InProgress => "In Progress",
+          _ => state.ToString()
+    };
+}

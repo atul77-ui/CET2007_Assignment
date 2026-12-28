@@ -1,7 +1,4 @@
-﻿using CET2007_Assignment.Models;
-using System.Reflection;
-
-namespace CET2007_Assignment.models;
+﻿namespace CET2007_Assignment.Models;
 
 public abstract class WorkItem
 {
