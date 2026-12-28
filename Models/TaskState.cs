@@ -1,4 +1,4 @@
-﻿namespace CET2007_Assignment;
+﻿namespace CET2007_Assignment.Models;
 
 public enum TaskState
 {
