@@ -10,8 +10,8 @@ public sealed class TaskItem : WorkItem
     {
         DueDate = RequiredDate(dueDate);
         Priority = Guard.Defined(priority, "priority");
-        status = Guard.Defined(status, "status");
-        assignee = Guard.Required(assignee, "Assignee");
+        Status = Guard.Defined(status, "status");
+        Assignee = Guard.Required(assignee, "Assignee");
         ProjectId = Guard.Required(projectId, "Project");
     }
 

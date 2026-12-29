@@ -7,9 +7,9 @@ public abstract class WorkItem
         if (createdAt == default)
             throw new ArgumentException("Creation time is required");
 
-        id = Guard.Required(id, "ID");
+        Id = Guard.Required(id, "ID");
         Title = Guard.Required(title, "Title");
-        description = (description ?? string.Empty).Trim();
+        Description = (description ?? string.Empty).Trim();
         CreatedAt = createdAt;
     }
 

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CET2007_Assignment")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fd14d606a678c33c7a60010bdfc6e31c651233b4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8cbc730dbdb83a966e67e1624dd8d81af4b2994c")]
 [assembly: System.Reflection.AssemblyProductAttribute("CET2007_Assignment")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CET2007_Assignment")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
