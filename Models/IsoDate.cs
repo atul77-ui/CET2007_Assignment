@@ -4,7 +4,7 @@ namespace CET2007_Assignment.Models;
 
 public static class IsoDate
 {
-    private const string Format = "yyyy-mm-dd";
+    private const string Format = "yyyy-MM-dd";
 
     public static string ToText(DateOnly date) =>
         date.ToString(Format, CultureInfo.InvariantCulture);

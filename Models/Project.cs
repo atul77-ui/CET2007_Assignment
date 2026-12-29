@@ -6,7 +6,7 @@ public sealed class Project
 
     public Project(string id, string name, string? description)
     {
-        id = Guard.Required(id, "Project ID");
+        Id = Guard.Required(id, "Project ID");
         Name = Guard.Required(name, "Project Name");
         Description = (description ?? string.Empty).Trim();
     }
