@@ -33,6 +33,18 @@ public sealed class TaskManager
         return project;
     }
 
+    public bool DeleteProject(string id)
+    {
+        int index = _projects.FindIndex(project => project.Id == id);
+        if (index < 0)
+            return false;
+
+        Project project = _projects[index];
+        _projects.RemoveAt(index);
+        SaveOrUndo(() => _projects.Insert(index, project));
+        return true;
+    }
+
     public TaskItem CreateTask(
         string projectId, string title, string description, 
         DateOnly dueDate, Priority priority, string assignee)

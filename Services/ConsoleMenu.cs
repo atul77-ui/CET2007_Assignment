@@ -51,6 +51,7 @@ public sealed class ConsoleMenu
         _output.WriteLine("1. Create a project");
         _output.WriteLine("2. View projects");
         _output.WriteLine("3. Create a task");
+        _output.WriteLine("7. Delete a project");
         _output.WriteLine("0. Exit");
     }
 
@@ -66,6 +67,8 @@ public sealed class ConsoleMenu
                 case "2": HandleViewProjects();
                     break;
                 case "3": HandleCreateTask();
+                    break;
+                case "7": HandleDeleteProject();
                     break;
                 case "0": return false;
                 default: _output.WriteLine("Please choose an option from the menu.");
@@ -106,6 +109,34 @@ public sealed class ConsoleMenu
             foreach(TaskItem task in project.Tasks)
                 _output.WriteLine($" {ShortId(task)} {task.GetSummary()}");
         }
+    }
+
+    private void HandleDeleteProject()
+    {
+        List<Project> projects = _manager.GetProjects();
+        if (projects.Count == 0)
+        {
+            _output.WriteLine("There is no project to delete");
+            return;
+        }
+
+        (string Text, string Value)[] options = projects
+            .Select(project => (project.Name, project.Id))
+            .ToArray();
+
+        string id = PromptChoice("Project", options, projects[0].Id);
+        Project selected = projects.First(project => project.Id == id);
+
+        string answer = Prompt(
+            $"Delete {selected.Name} and its {selected.Tasks.Count} task(s)? Type yes to confirm: ");
+        if (!answer.Equals("yes", StringComparison.OrdinalIgnoreCase))
+        {
+            _output.WriteLine("The project was not deleted.");
+            return;
+        }
+
+        _manager.DeleteProject(id);
+        _output.WriteLine("Project deleted.");
     }
 
     private void HandleCreateTask()
