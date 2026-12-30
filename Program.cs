@@ -1,26 +1,26 @@
 ﻿using CET2007_Assignment.Data;
-using CET2007_Assignment.Models;
+using CET2007_Assignment.Services;
+using CET2007_Assignment.UI;
 
-string path = Path.Combine(DataFolder.Location, "task.json");
-Console.WriteLine($"File: {path}");
+namespace CET2007_Assignment;
 
-var project = new Project("p1","Website", "Test project");
-project.AddTask(new TaskItem(
-    "t1", "Fix Login", "", DateTime.Now, new DateOnly(2027, 1, 8),
-    Priority.High, TaskState.InProgress, "Ram", "p1"));
-
-try
+public static class Program
 {
-    var repository = new JsonTaskRepository(path);
-    repository.Save(new List<Project> { project });
-    Console.WriteLine("Saaved");
+    public static int Main(string[] args)
+    {
+        try
+        {
+            string path = Path.Combine(DataFolder.Location, "tasks.json");
+            var manager = new TaskManager(new JsonTaskRepository(path), TimeProvider.System);
 
-    List<Project> loaded = repository.Load();
-    Console.WriteLine($"Loaded: {loaded[0].Name}");
-    Console.WriteLine(loaded[0].Tasks[0].GetSummary());
+            new ConsoleMenu(manager, Console.In, Console.Out).Run();
+            return 0;
+        }
+        catch (StorageException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return 1;
+        }
+    }
 }
-catch (StorageException ex)
-{
-    Console.WriteLine(ex.Message);
-    Console.WriteLine($"Cause: {ex.InnerException?.Message}");
-}
+
