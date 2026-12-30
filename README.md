@@ -25,7 +25,7 @@ A C# console application for small software teams to manage projects and tasks. 
 ## Diagrams
 
 ### Class Diagram
-![Class diagram](docs/TaskTracker-ClassDiagram.drawio.png)
+![Class diagram](docs/UmlDiagram.drawio.png)
 
 ### Sequence diagram
 ![Sequence diagram](docs/SequenceDiagram.drawio.png)
