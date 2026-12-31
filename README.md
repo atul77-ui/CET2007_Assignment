@@ -7,10 +7,10 @@ A C# console application for small software teams to manage projects and tasks. 
 
 ## Features 
 
-- [ ] Create and view projects
-- [ ] Create, view, edit and delete tasks
+- [x] Create, view and delete projects
+- [x] Create, view, edit and delete tasks
 - [x] Save and load data (JSON)
-- [ ] Log actions to a text file
+- [x] Log actions to a text file
 - [ ] Search tasks
 - [ ] sort tasks by priority or due date
 - [ ] Overdue and upcoming report (CSV)
