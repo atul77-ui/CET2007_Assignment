@@ -14,6 +14,13 @@ public sealed class ConsoleMenu
         ("Critical", Priority.Critical)
     };
 
+    private static readonly (string Text, TaskState Value)[] StatusOptions =
+    {
+        ("To Do", TaskState.ToDo),
+        ("In Progress", TaskState.InProgress),
+        ("Done", TaskState.Done)
+    };
+
     private readonly TaskManager _manager;
     private readonly TextReader _input;
     private readonly TextWriter _output;
@@ -51,6 +58,9 @@ public sealed class ConsoleMenu
         _output.WriteLine("1. Create a project");
         _output.WriteLine("2. View projects");
         _output.WriteLine("3. Create a task");
+        _output.WriteLine("4. Update a task");
+        _output.WriteLine("5. Update a task's status");
+        _output.WriteLine("6. Delete a task");
         _output.WriteLine("7. Delete a project");
         _output.WriteLine("0. Exit");
     }
@@ -67,6 +77,12 @@ public sealed class ConsoleMenu
                 case "2": HandleViewProjects();
                     break;
                 case "3": HandleCreateTask();
+                    break;
+                case "4": HandleUpdateTask();
+                    break;
+                case "5": HandleUpdateStatus();
+                    break;
+                case "6": HandleDeleteTask();
                     break;
                 case "7": HandleDeleteProject();
                     break;
@@ -164,33 +180,109 @@ public sealed class ConsoleMenu
         _output.WriteLine($"Task created. Id: {ShortId(task)}");
     }
 
+    private void HandleUpdateTask()
+    {
+        TaskItem? task = PromptTask();
+        if (task is null)
+            return;
+
+        (string Text, string Value)[] projectOptions = _manager.GetProjects()
+            .Select(project => (project.Name, project.Id))
+            .ToArray();
+
+        _output.WriteLine("Press Enter to keep the value shown in [brackets].");
+        string projectId = PromptChoice("Project", projectOptions, task.ProjectId);
+        string title = PromptRequired("Title", task.Title);
+        string description = PromptDescription(task.Description);
+        DateOnly dueDate = PromptDate("Due date (yyyy-MM-dd)", task.DueDate);
+        Priority priority = PromptChoice("Priority", PriorityOptions, task.Priority);
+        string assignee = PromptRequired("Assignee", task.Assignee);
+
+        _manager.UpdateTask(
+            task.Id, title, description, dueDate, priority, assignee, projectId);
+        _output.WriteLine("Task updated.");
+    }
+
+    private void HandleUpdateStatus()
+    {
+        TaskItem? task = PromptTask();
+        if (task is null)
+            return;
+
+        TaskState status = PromptChoice("New status", StatusOptions, task.Status);
+        _manager.UpdateStatus(task.Id, status);
+        _output.WriteLine($"Status is now {status.ToDisplayText()}.");
+    }
+
+    private void HandleDeleteTask()
+    {
+        TaskItem? task = PromptTask();
+        if (task is null)
+            return;
+
+        string answer = Prompt("Delete this task permanently? Type yes to confirm: ");
+        if (!answer.Equals("yes", StringComparison.OrdinalIgnoreCase))
+        {
+            _output.WriteLine("The task was not deleted.");
+            return;
+        }
+
+        _manager.DeleteTask(task.Id);
+        _output.WriteLine("Task deleted.");
+    }
+
+    private TaskItem? PromptTask()
+    {
+        TaskItem? task = _manager.GetTask(Prompt("Task ID (first 8 characters): "));
+        _output.WriteLine(task is null
+            ? "No single task matches that ID. Use option 2 to see task IDs."
+            : task.GetSummary());
+        return task;
+    }
+
+    private string PromptDescription(string current)
+    {
+        string value = Prompt($"Description [{current}] (enter - to clear): ");
+        if (value == "-")
+            return "";
+
+        return value.Length > 0 ? value : current;
+    }
+
     private string Prompt(string text)
     {
         _output.Write(text);
         return _input.ReadLine()?.Trim() ?? throw new EndOfStreamException();
     }
 
-    private string PromptRequired(string label)
+    private string PromptRequired(string label, string? current = null)
     {
         while (true)
         {
-            string value = Prompt($"{label}: ");
+            string value = Prompt(current is null ? $"{label}: " : $"{label} [{current}]: ");
             if (value.Length > 0)
                 return value;
+            if (current is not null)
+                return current;
 
             _output.WriteLine($"{label} is required.");
         }
     }
 
-    private DateOnly PromptDate(string label)
+    private DateOnly PromptDate(string label, DateOnly? current = null)
     {
         while (true)
         {
-            string value = Prompt($"{label}");
+            string value = Prompt(current is null
+                ? $"{label}: "
+                : $"{label} [{IsoDate.ToText(current.Value)}]: ");
+
+            if (value.Length == 0 && current is not null)
+                return current.Value;
             if (IsoDate.TryParse(value, out DateOnly date) && date != default)
                 return date;
 
-            _output.WriteLine($"Enter a real date, for example {DateTime.Now}");
+            _output.WriteLine("Enter a real date, for example 2027-01-08.");
         }
     }
 

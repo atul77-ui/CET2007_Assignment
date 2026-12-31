@@ -1,4 +1,5 @@
-﻿using CET2007_Assignment.Data;
+﻿using CET2007_Assignment.Logging;
+using CET2007_Assignment.Data;
 using CET2007_Assignment.Models;
 
 namespace CET2007_Assignment.Services;
@@ -8,10 +9,15 @@ public sealed class TaskManager
     private readonly List<Project> _projects;
     private readonly ITaskRepository _repository;
     private readonly TimeProvider _clock;
+    private readonly TaskSearcher _searcher;
+    private readonly ILogger _logger;
 
-    public TaskManager(ITaskRepository repository, TimeProvider clock)
+    public TaskManager(
+        ITaskRepository repository, ILogger logger, TaskSearcher searcher, TimeProvider clock)
     {
         _repository = repository;
+        _logger = logger;
+        _searcher = searcher;
         _clock = clock;
         _projects = repository.Load();
     }
@@ -30,6 +36,7 @@ public sealed class TaskManager
 
         _projects.Add(project);
         SaveOrUndo(() => _projects.Remove(project));
+        _logger.Log($"PROJECT_CREATED | {project.Name}");
         return project;
     }
 
@@ -42,6 +49,7 @@ public sealed class TaskManager
         Project project = _projects[index];
         _projects.RemoveAt(index);
         SaveOrUndo(() => _projects.Insert(index, project));
+        _logger.Log($"PROJECT_DELETED | {project.Name}");
         return true;
     }
 
@@ -56,7 +64,78 @@ public sealed class TaskManager
 
         project.AddTask(task);
         SaveOrUndo(() => project.RemoveTask(task.Id));
+        _logger.Log($"TASK_CREATED | {task.Id} | {task.Title}");
         return task;
+    }
+
+    public TaskItem? GetTask(string id) => _searcher.SearchById(_projects, id);
+
+    public bool UpdateTask(
+        string id, string title, string description, DateOnly dueDate,
+        Priority priority, string assignee, string projectId)
+    {
+        TaskItem? task = GetTask(id);
+        if (task is null)
+            return false;
+
+        Project oldProject = FindProject(task.ProjectId);
+        Project newProject = FindProject(projectId);
+        string oldTitle = task.Title;
+        string oldDescription = task.Description;
+        DateOnly oldDueDate = task.DueDate;
+        Priority oldPriority = task.Priority;
+        string oldAssignee = task.Assignee;
+
+        task.UpdateDetails(title, description, dueDate, priority, assignee);
+        MoveTask(task, oldProject, newProject);
+        SaveOrUndo(() =>
+        {
+            MoveTask(task, newProject, oldProject);
+            task.UpdateDetails(oldTitle, oldDescription, oldDueDate, oldPriority, oldAssignee);
+        });
+
+        _logger.Log($"TASK_UPDATED | {task.Id} | {task.Title}");
+        return true;
+    }
+
+    public bool UpdateStatus(string id, TaskState status)
+    {
+        TaskItem? task = GetTask(id);
+        if (task is null)
+            return false;
+
+        TaskState oldStatus = task.Status;
+        if (oldStatus == status)
+            return true;
+
+        task.UpdateStatus(status);
+        SaveOrUndo(() => task.UpdateStatus(oldStatus));
+
+        _logger.Log($"STATUS_CHANGED | {task.Id} | {oldStatus.ToDisplayText()} -> {status.ToDisplayText()}");
+        return true;
+    }
+
+    public bool DeleteTask(string id)
+    {
+        TaskItem? task = GetTask(id);
+        if (task is null)
+            return false;
+
+        Project project = FindProject(task.ProjectId);
+        project.RemoveTask(task.Id);
+        SaveOrUndo(() => project.AddTask(task));
+
+        _logger.Log($"TASK_DELETED | {task.Id} | {task.Title}");
+        return true;
+    }
+
+    private static void MoveTask(TaskItem task, Project from, Project to)
+    {
+        if (from == to)
+            return;
+
+        from.RemoveTask(task.Id);
+        to.AddTask(task);
     }
 
     private Project FindProject(string id) =>
