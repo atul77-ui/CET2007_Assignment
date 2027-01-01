@@ -1,6 +1,7 @@
 ﻿using CET2007_Assignment.Logging;
 using CET2007_Assignment.Data;
 using CET2007_Assignment.Models;
+using CET2007_Assignment.Sorting;
 
 namespace CET2007_Assignment.Services;
 
@@ -11,12 +12,15 @@ public sealed class TaskManager
     private readonly TimeProvider _clock;
     private readonly TaskSearcher _searcher;
     private readonly ILogger _logger;
+    private ISortStrategy _sortStrategy;
 
     public TaskManager(
-        ITaskRepository repository, ILogger logger, TaskSearcher searcher, TimeProvider clock)
+     ITaskRepository repository, ILogger logger, ISortStrategy sortStrategy,
+     TaskSearcher searcher, TimeProvider clock)
     {
         _repository = repository;
         _logger = logger;
+        _sortStrategy = sortStrategy;
         _searcher = searcher;
         _clock = clock;
         _projects = repository.Load();
@@ -72,6 +76,11 @@ public sealed class TaskManager
 
     public List<TaskItem> Search(string keyword, TaskState? status) =>
         _searcher.SearchByKeyword(_projects, keyword, status);
+
+    public void SetSortStrategy(ISortStrategy strategy) => _sortStrategy = strategy;
+
+    public List<TaskItem> GetSortedTasks() =>
+        _sortStrategy.Sort(_projects.SelectMany(project => project.Tasks));
 
     public bool UpdateTask(
         string id, string title, string description, DateOnly dueDate,

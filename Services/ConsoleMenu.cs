@@ -1,6 +1,7 @@
 ﻿using CET2007_Assignment.Data;
 using CET2007_Assignment.Models;
 using CET2007_Assignment.Services;
+using CET2007_Assignment.Sorting;
 
 namespace CET2007_Assignment.UI;
 
@@ -27,6 +28,12 @@ public sealed class ConsoleMenu
         ("To Do", TaskState.ToDo),
         ("In Progress", TaskState.InProgress),
         ("Done", TaskState.Done)
+    };
+
+    private static readonly (string Text, ISortStrategy Value)[] SortOptions =
+    {
+        ("Priority", new SortByPriority()),
+        ("Due date", new SortByDueDate())
     };
 
     private readonly TaskManager _manager;
@@ -71,6 +78,7 @@ public sealed class ConsoleMenu
         _output.WriteLine("6. Delete a task");
         _output.WriteLine("7. Delete a project");
         _output.WriteLine("8. Search tasks");
+        _output.WriteLine("9. List and sort tasks");
         _output.WriteLine("0. Exit");
     }
 
@@ -96,6 +104,9 @@ public sealed class ConsoleMenu
                 case "7": HandleDeleteProject();
                     break;
                 case "8": HandleSearch();
+                    break;
+                case "9":
+                    HandleSort();
                     break;
                 case "0": return false;
                 default: _output.WriteLine("Please choose an option from the menu.");
@@ -247,6 +258,12 @@ public sealed class ConsoleMenu
         string keyword = Prompt("Keyword or task ID (blank for all): ");
         TaskState? status = PromptChoice("Status", StatusFilterOptions, null);
         ShowTasks(_manager.Search(keyword, status));
+    }
+
+    private void HandleSort()
+    {
+        _manager.SetSortStrategy(PromptChoice("Sort by", SortOptions, SortOptions[0].Value));
+        ShowTasks(_manager.GetSortedTasks());
     }
 
     private void ShowTasks(List<TaskItem> tasks)
