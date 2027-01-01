@@ -13,7 +13,7 @@ A C# console application for small software teams to manage projects and tasks. 
 - [x] Log actions to a text file
 - [x] Search tasks
 - [x] sort tasks by priority or due date
-- [ ] Overdue and upcoming report (CSV)
+- [x] Overdue and upcoming report (CSV)
 - [ ] Unit tests
 
 ## Design Patterns
