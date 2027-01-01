@@ -37,12 +37,15 @@ public sealed class ConsoleMenu
     };
 
     private readonly TaskManager _manager;
+    private readonly string _reportFolder;
     private readonly TextReader _input;
     private readonly TextWriter _output;
 
-    public ConsoleMenu(TaskManager manager, TextReader input, TextWriter output)
+    public ConsoleMenu(
+    TaskManager manager, string reportFolder, TextReader input, TextWriter output)
     {
         _manager = manager;
+        _reportFolder = reportFolder;
         _input = input;
         _output = output;
     }
@@ -79,6 +82,7 @@ public sealed class ConsoleMenu
         _output.WriteLine("7. Delete a project");
         _output.WriteLine("8. Search tasks");
         _output.WriteLine("9. List and sort tasks");
+        _output.WriteLine("10. Overdue and upcoming report");
         _output.WriteLine("0. Exit");
     }
 
@@ -107,6 +111,8 @@ public sealed class ConsoleMenu
                     break;
                 case "9":
                     HandleSort();
+                    break;
+                case "10": HandleExport();
                     break;
                 case "0": return false;
                 default: _output.WriteLine("Please choose an option from the menu.");
@@ -264,6 +270,23 @@ public sealed class ConsoleMenu
     {
         _manager.SetSortStrategy(PromptChoice("Sort by", SortOptions, SortOptions[0].Value));
         ShowTasks(_manager.GetSortedTasks());
+    }
+
+    private void HandleExport()
+    {
+        _output.WriteLine();
+        _output.WriteLine("OVERDUE");
+        ShowTasks(_manager.GetOverdueTasks());
+
+        _output.WriteLine();
+        _output.WriteLine($"UPCOMING (today and the next {TaskManager.UpcomingDays} days)");
+        ShowTasks(_manager.GetUpcomingTasks());
+
+        string path = Path.Combine(
+            _reportFolder, $"task-report-{IsoDate.ToText(_manager.Today)}.csv");
+        _manager.GenerateReport(path);
+        _output.WriteLine();
+        _output.WriteLine($"Report saved to: {path}");
     }
 
     private void ShowTasks(List<TaskItem> tasks)

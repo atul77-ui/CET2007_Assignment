@@ -2,29 +2,35 @@
 using CET2007_Assignment.Data;
 using CET2007_Assignment.Models;
 using CET2007_Assignment.Sorting;
+using CET2007_Assignment.Reporting;
 
 namespace CET2007_Assignment.Services;
 
 public sealed class TaskManager
 {
+    public const int UpcomingDays = 7;
     private readonly List<Project> _projects;
     private readonly ITaskRepository _repository;
     private readonly TimeProvider _clock;
     private readonly TaskSearcher _searcher;
     private readonly ILogger _logger;
+    private readonly IReportGenerator _reportGenerator;
     private ISortStrategy _sortStrategy;
 
     public TaskManager(
-     ITaskRepository repository, ILogger logger, ISortStrategy sortStrategy,
-     TaskSearcher searcher, TimeProvider clock)
+    ITaskRepository repository, ILogger logger, IReportGenerator reportGenerator,
+    ISortStrategy sortStrategy, TaskSearcher searcher, TimeProvider clock)
     {
         _repository = repository;
         _logger = logger;
+        _reportGenerator = reportGenerator;
         _sortStrategy = sortStrategy;
         _searcher = searcher;
         _clock = clock;
         _projects = repository.Load();
     }
+
+    public DateOnly Today => DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
 
     public List<Project> GetProjects() => _projects.ToList();
 
@@ -81,6 +87,22 @@ public sealed class TaskManager
 
     public List<TaskItem> GetSortedTasks() =>
         _sortStrategy.Sort(_projects.SelectMany(project => project.Tasks));
+
+    public List<TaskItem> GetOverdueTasks() =>
+    new SortByDueDate().Sort(_projects
+        .SelectMany(project => project.Tasks)
+        .Where(task => task.IsOverdue(Today)));
+
+    public List<TaskItem> GetUpcomingTasks() =>
+        new SortByDueDate().Sort(_projects
+            .SelectMany(project => project.Tasks)
+            .Where(task => task.IsUpcoming(Today, UpcomingDays)));
+
+    public void GenerateReport(string path)
+    {
+        _reportGenerator.Export(_projects, Today, UpcomingDays, path);
+        _logger.Log($"REPORT_EXPORTED | {path}");
+    }
 
     public bool UpdateTask(
         string id, string title, string description, DateOnly dueDate,
