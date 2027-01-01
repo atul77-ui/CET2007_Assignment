@@ -21,6 +21,14 @@ public sealed class ConsoleMenu
         ("Done", TaskState.Done)
     };
 
+    private static readonly (string Text, TaskState? Value)[] StatusFilterOptions =
+    {
+        ("Any", null),
+        ("To Do", TaskState.ToDo),
+        ("In Progress", TaskState.InProgress),
+        ("Done", TaskState.Done)
+    };
+
     private readonly TaskManager _manager;
     private readonly TextReader _input;
     private readonly TextWriter _output;
@@ -40,7 +48,7 @@ public sealed class ConsoleMenu
             while (running)
             {
                 ShowMenu();
-                running = HandleChoice(Prompt("Choose an option"));
+                running = HandleChoice(Prompt("Choose an option: "));
             }
         }
         catch (EndOfStreamException)
@@ -62,6 +70,7 @@ public sealed class ConsoleMenu
         _output.WriteLine("5. Update a task's status");
         _output.WriteLine("6. Delete a task");
         _output.WriteLine("7. Delete a project");
+        _output.WriteLine("8. Search tasks");
         _output.WriteLine("0. Exit");
     }
 
@@ -85,6 +94,8 @@ public sealed class ConsoleMenu
                 case "6": HandleDeleteTask();
                     break;
                 case "7": HandleDeleteProject();
+                    break;
+                case "8": HandleSearch();
                     break;
                 case "0": return false;
                 default: _output.WriteLine("Please choose an option from the menu.");
@@ -132,7 +143,7 @@ public sealed class ConsoleMenu
         List<Project> projects = _manager.GetProjects();
         if (projects.Count == 0)
         {
-            _output.WriteLine("There is no project to delete");
+            _output.WriteLine("There is no project to delete.");
             return;
         }
 
@@ -229,6 +240,27 @@ public sealed class ConsoleMenu
 
         _manager.DeleteTask(task.Id);
         _output.WriteLine("Task deleted.");
+    }
+
+    private void HandleSearch()
+    {
+        string keyword = Prompt("Keyword or task ID (blank for all): ");
+        TaskState? status = PromptChoice("Status", StatusFilterOptions, null);
+        ShowTasks(_manager.Search(keyword, status));
+    }
+
+    private void ShowTasks(List<TaskItem> tasks)
+    {
+        if (tasks.Count == 0)
+        {
+            _output.WriteLine("No tasks to show.");
+            return;
+        }
+
+        foreach (TaskItem task in tasks)
+            _output.WriteLine($" {ShortId(task)} {task.GetSummary()}");
+
+        _output.WriteLine($"{tasks.Count} tasks(s) found.");
     }
 
     private TaskItem? PromptTask()

@@ -11,7 +11,7 @@ public static class  TaskStateExtensions
 {
     public static string ToDisplayText(this TaskState state) => state switch
     {
-        TaskState.ToDo => "To DO",
+        TaskState.ToDo => "To Do",
         TaskState.InProgress => "In Progress",
           _ => state.ToString()
     };

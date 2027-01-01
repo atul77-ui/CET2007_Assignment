@@ -70,6 +70,9 @@ public sealed class TaskManager
 
     public TaskItem? GetTask(string id) => _searcher.SearchById(_projects, id);
 
+    public List<TaskItem> Search(string keyword, TaskState? status) =>
+        _searcher.SearchByKeyword(_projects, keyword, status);
+
     public bool UpdateTask(
         string id, string title, string description, DateOnly dueDate,
         Priority priority, string assignee, string projectId)
