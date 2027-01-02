@@ -6,6 +6,7 @@
 	  <RunWorkingDirectory>$(MSBuildProjectDirectory)</RunWorkingDirectory>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+	  <DefaultItemExcludes>$(DefaultItemExcludes);CET2007_Assignment.Tests\**</DefaultItemExcludes>
   </PropertyGroup>
 
 </Project>
